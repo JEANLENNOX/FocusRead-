@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusRead | Lectura inteligente</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5fb;color:#20243a}
+header{background:#171b35;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#a99aff}
+header span{font-size:13px;color:#c5c8dc}
+main{max-width:1050px;margin:35px auto;padding:0 20px}
+h1{font-size:30px;margin-bottom:8px}
+.subtitle{color:#737991;margin-bottom:28px}
+.panel{background:white;padding:24px;border-radius:16px;box-shadow:0 5px 25px #25264b0c;margin-bottom:20px}
+label{display:block;font-weight:bold;margin-bottom:10px}
+input,textarea{width:100%;padding:13px;border:1px solid #dfe1ec;border-radius:9px;font:inherit;margin-bottom:15px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+button{border:0;padding:12px 17px;border-radius:9px;background:#6555d9;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{opacity:.85}
+.secondary{background:#ecebfa;color:#443a9c}
+.danger{background:#fcebed;color:#a12b3b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#reader{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+#reader.dark{background:#191d30;color:#f2f2fa;padding:20px;border-radius:10px}
+.small{font-size:13px;color:#777e94}
+.saved-item{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:center}
+footer{text-align:center;color:#81869b;padding:30px;font-size:13px}
+@media(max-width:600px){header{padding:18px;flex-direction:column;gap:8px}h1{font-size:25px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ FocusRead</div>
+  <span>Tu espacio inteligente de lectura</span>
+</header>
+
+<main>
+  <h1>Lee mejor. Comprende más.</h1>
+  <p class="subtitle">Organiza tus lecturas y disfruta de una experiencia sin distracciones.</p>
+
+  <section class="panel">
+    <h3>📄 Mi documento</h3>
+    <label for="title">Título del texto</label>
+    <input id="title" placeholder="Ej. Introducción a la inteligencia artificial">
+
+    <label for="content">Pega o escribe tu texto</label>
+    <textarea id="content" placeholder="Escribe o pega aquí tu lectura..."></textarea>
+
+    <div class="row">
+      <button onclick="startReading()">Comenzar lectura</button>
+      <button class="secondary" onclick="saveText()">Guardar texto</button>
+      <button class="secondary" onclick="clearText()">Limpiar</button>
+    </div>
+    <p class="small" id="count">0 palabras</p>
+  </section>
+
+  <section class="panel">
+    <h3>📖 Modo lectura</h3>
+    <div class="row">
+      <button class="secondary" onclick="changeSize(1)">Aumentar letra +</button>
+      <button class="secondary" onclick="changeSize(-1)">Reducir letra −</button>
+      <button class="secondary" onclick="toggleDark()">Cambiar tema</button>
+    </div>
+    <div class="row" style="margin:12px 0">
+      <button onclick="speakText()">🔊 Escuchar texto</button>
+      <button class="danger" onclick="stopSpeech()">Detener voz</button>
+    </div>
+    <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+    <h3 id="readerTitle">Tu lectura aparecerá aquí</h3>
+    <div id="reader">Introduce un texto arriba y pulsa «Comenzar lectura».</div>
+  </section>
+
+  <section class="panel">
+    <h3>🗂️ Mis textos guardados</h3>
+    <div id="savedList"><p class="small">Todavía no tienes textos guardados.</p></div>
+  </section>
+
+  <section class="panel">
+    <h3>🤖 Asistente de IA</h3>
+    <p>Próximamente podrás generar resúmenes, identificar ideas principales y hacer preguntas sobre tus documentos mediante inteligencia artificial.</p>
+    <p class="small">La conexión con el modelo de IA se incorporará en una siguiente etapa. Esta versión todavía no genera respuestas mediante IA.</p>
+  </section>
+</main>
+
+<footer>FocusRead © 2026 · Asistente de lectura y comprensión</footer>
+
+<script>
+const titleInput=document.getElementById("title");
+const contentInput=document.getElementById("content");
+const reader=document.getElementById("reader");
+let fontSize=19;
+
+function updateCount(){
+ const words=contentInput.value.trim().split(/\s+/).filter(Boolean).length;
+ document.getElementById("count").textContent=words+" palabras";
+}
+contentInput.addEventListener("input",updateCount);
+
+function startReading(){
+ const text=contentInput.value.trim();
+ if(!text){alert("Primero escribe o pega un texto.");return;}
+ document.getElementById("readerTitle").textContent=titleInput.value.trim()||"Mi lectura";
+ reader.textContent=text;
+}
+
+function changeSize(amount){
+ fontSize=Math.max(14,Math.min(32,fontSize+amount));
+ reader.style.fontSize=fontSize+"px";
+}
+
+function toggleDark(){
+ reader.classList.toggle("dark");
+}
+
+function speakText(){
+ const text=reader.textContent;
+ if(!text.trim()){alert("No hay texto para escuchar.");return;}
+ if(!("speechSynthesis" in window)){
+ alert("Tu navegador no admite lectura en voz alta.");return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="es-ES";
+ speech.rate=1;
+ speechSynthesis.speak(speech);
+}
+
+function stopSpeech(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+function clearText(){
+ contentInput.value="";
+ titleInput.value="";
+ updateCount();
+ reader.textContent="Introduce un texto arriba y pulsa «Comenzar lectura».";
+ document.getElementById("readerTitle").textContent="Tu lectura aparecerá aquí";
+}
+
+function saveText(){
+ const title=titleInput.value.trim()||"Texto sin título";
+ const content=contentInput.value.trim();
+ if(!content){alert("Escribe un texto antes de guardarlo.");return;}
+ let saved=JSON.parse(localStorage.getItem("focusread")||"[]");
+ saved.unshift({title,content});
+ localStorage.setItem("focusread",JSON.stringify(saved.slice(0,20)));
+ showSaved();
+ alert("¡Texto guardado!");
+}
+
+function showSaved(){
+ const saved=JSON.parse(localStorage.getItem("focusread")||"[]");
+ const list=document.getElementById("savedList");
+ list.innerHTML="";
+ if(!saved.length){
+ list.textContent="Todavía no tienes textos guardados.";
+ return;
+ }
+ saved.forEach((item,index)=>{
+ const div=document.createElement("div");
+ div.className="saved-item";
+ const name=document.createElement("span");
+ name.textContent=item.title;
+ const btn=document.createElement("button");
+ btn.className="secondary";
+ btn.textContent="Abrir";
+ btn.onclick=()=>{
+ titleInput.value=item.title;
+ contentInput.value=item.content;
+ updateCount();
+ startReading();
+ };
+ div.append(name,btn);
+ list.appendChild(div);
+ });
+}
+showSaved();
+updateCount();
+</script>
+</body>
+</html>
